@@ -333,3 +333,50 @@ def match_neighborhoods(
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Matching error: {str(e)}")
+
+
+# --- Places ---
+# Places come from the "places" table, filled ahead of time by seed_places.py
+# (which fetches them from OpenStreetMap). The endpoint never calls Overpass directly,
+# so a slow or down map server can't slow down or break the page.
+
+@app.get("/neighborhoods/{neighborhood_id}/places")
+def get_neighborhood_places(neighborhood_id: int):
+    try:
+        conn = get_connection()
+        cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+
+        cur.execute("SELECT id, name FROM neighborhoods WHERE id = %s;", (neighborhood_id,))
+        neighborhood = cur.fetchone()
+
+        if neighborhood is None:
+            cur.close()
+            conn.close()
+            raise HTTPException(status_code=404, detail="Neighborhood not found.")
+
+        cur.execute(
+            """SELECT name, category, latitude, longitude
+               FROM places WHERE neighborhood_id = %s
+               ORDER BY category, id;""",
+            (neighborhood_id,),
+        )
+        rows = cur.fetchall()
+        cur.close()
+        conn.close()
+
+        # group rows by category; a neighborhood that hasn't been seeded gets empty lists
+        grouped = {"cafe": [], "food": [], "study": []}
+        for row in rows:
+            grouped.setdefault(row["category"], []).append({
+                "name": row["name"],
+                # psycopg2 returns DECIMAL columns as Decimal objects, so convert to plain floats
+                "lat": float(row["latitude"]),
+                "lon": float(row["longitude"]),
+            })
+
+        return {"neighborhood": neighborhood["name"], "places": grouped}
+
+    except HTTPException:
+        raise  # let our deliberate 404 through unchanged
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Places error: {str(e)}")
