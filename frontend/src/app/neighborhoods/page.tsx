@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { MatchRing } from "@/components/MatchRing";
 
 type Neighborhood = {
@@ -107,9 +108,10 @@ export default function Neighborhoods() {
 
       <div className="flex flex-col gap-4">
         {results.map((n) => (
-          <div
+          <Link
             key={n.id}
-            className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border)] p-5 flex items-center gap-5"
+            href={`/neighborhoods/${n.id}`}
+            className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border)] p-5 flex items-center gap-5 hover:shadow-md transition-shadow"
           >
             <MatchRing score={n.match_score} size={64} />
             <div className="flex-1">
@@ -130,7 +132,7 @@ export default function Neighborhoods() {
                 ))}
               </div>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
     </main>
