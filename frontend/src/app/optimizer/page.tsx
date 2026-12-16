@@ -73,11 +73,10 @@ export default function Optimizer() {
   return (
     <main className="min-h-screen px-6 py-16 max-w-2xl mx-auto">
       <h1 className="font-[family-name:var(--font-display)] text-4xl mb-2 text-[var(--color-text)]">
-        Find your best fit
+        Find your best fits
       </h1>
       <p className="text-[var(--color-text)]/70 mb-10">
-        One budget, one answer — the best program and housing combination
-        that fits.
+        One budget, up to three program and housing combinations that fit.
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 mb-12">
@@ -116,7 +115,7 @@ export default function Optimizer() {
           disabled={loading}
           className="bg-[var(--color-text)] text-[var(--color-surface)] rounded-xl px-6 py-3 font-medium mt-2 disabled:opacity-50"
         >
-          {loading ? "Searching combinations..." : "Find my match"}
+          {loading ? "Searching combinations..." : "Find my matches"}
         </button>
       </form>
 
