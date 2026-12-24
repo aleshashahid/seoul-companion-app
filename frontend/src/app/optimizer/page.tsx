@@ -87,6 +87,7 @@ export default function Optimizer() {
           <input
             id="budget"
             type="number"
+            min="1"
             placeholder="e.g. 15000000"
             value={budget}
             onChange={(e) => setBudget(e.target.value)}
@@ -101,6 +102,7 @@ export default function Optimizer() {
           <input
             id="duration"
             type="number"
+            min="1"
             placeholder="e.g. 6"
             value={durationMonths}
             onChange={(e) => setDurationMonths(e.target.value)}

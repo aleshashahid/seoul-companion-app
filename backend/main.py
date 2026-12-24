@@ -4,7 +4,7 @@ import psycopg2
 import psycopg2.extras
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, PositiveInt
 from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv() #read env file
@@ -64,10 +64,11 @@ def get_housing():
         logger.exception("Database error")
         raise HTTPException(status_code=500, detail=SERVER_ERROR)
     
+# PositiveInt: FastAPI answers 0 or less with a clear 422 error, before the scoring divides by it
 class UserCreate(BaseModel):
-    budget: int
+    budget: PositiveInt
     major: str | None = None
-    duration_months: int
+    duration_months: PositiveInt
     preferences: str | None = None
 
 @app.post("/users")
@@ -144,8 +145,8 @@ def score_program(program: dict, user: dict) -> float:
 
 @app.get("/recommend")
 def recommend(
-    budget: int,
-    duration_months: int,
+    budget: PositiveInt,
+    duration_months: PositiveInt,
     interests: str = "",        # comma-separated string from the URL, e.g. "stem,business"
     preferred_areas: str = "",  # same idea, e.g. "Sinchon,Gwanak"
 ):
@@ -229,8 +230,8 @@ def optimize_selection(user: dict, programs: list[dict], housing_options: list[d
 
 
 class OptimizeRequest(BaseModel):
-    total_budget: int
-    duration_months: int
+    total_budget: PositiveInt
+    duration_months: PositiveInt
     interests: list[str] = []
     preferred_areas: list[str] = []
 
