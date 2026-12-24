@@ -1,3 +1,4 @@
+import logging
 import os
 import psycopg2
 import psycopg2.extras
@@ -7,6 +8,11 @@ from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv() #read env file
+
+logger = logging.getLogger(__name__)
+
+# what visitors see when something fails; the real error only goes to the server log
+SERVER_ERROR = "Something went wrong. Please try again."
 
 app = FastAPI()
 
@@ -40,8 +46,9 @@ def get_programs(): #error handling
         cur.close()
         conn.close()
         return rows
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
+    except Exception:
+        logger.exception("Database error")
+        raise HTTPException(status_code=500, detail=SERVER_ERROR)
 
 @app.get("/housing")
 def get_housing():
@@ -53,8 +60,9 @@ def get_housing():
         cur.close()
         conn.close()
         return rows
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
+    except Exception:
+        logger.exception("Database error")
+        raise HTTPException(status_code=500, detail=SERVER_ERROR)
     
 class UserCreate(BaseModel):
     budget: int
@@ -76,8 +84,9 @@ def create_user(user: UserCreate):
         cur.close()
         conn.close()
         return new_user
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
+    except Exception:
+        logger.exception("Database error")
+        raise HTTPException(status_code=500, detail=SERVER_ERROR)
     
     # --- Scoring functions ---
 # Each one takes a program's value and the user's preference,
@@ -165,8 +174,9 @@ def recommend(
         ranked = sorted(programs, key=lambda p: p["score"], reverse=True)
         return ranked
 
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Scoring error: {str(e)}")
+    except Exception:
+        logger.exception("Scoring error")
+        raise HTTPException(status_code=500, detail=SERVER_ERROR)
     
 # --- Optimizer ---
 # Finds the best program + housing combination that fits within a hard budget ceiling.
@@ -257,8 +267,9 @@ def optimize(request: OptimizeRequest):
 
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Optimization error: {str(e)}")
+    except Exception:
+        logger.exception("Optimization error")
+        raise HTTPException(status_code=500, detail=SERVER_ERROR)
 
 @app.get("/neighborhoods")
 def get_neighborhoods():
@@ -274,8 +285,9 @@ def get_neighborhoods():
         cur.close()
         conn.close()
         return rows
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
+    except Exception:
+        logger.exception("Database error")
+        raise HTTPException(status_code=500, detail=SERVER_ERROR)
 
 def neighborhood_match(neighborhood: dict, user_priorities: dict) -> float:
     # user_priorities is a dict like {"nightlife": 0.6, "safety": 0.4} —
@@ -335,8 +347,9 @@ def match_neighborhoods(
         ranked = sorted(neighborhoods, key=lambda n: n["match_score"], reverse=True)
         return ranked
 
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Matching error: {str(e)}")
+    except Exception:
+        logger.exception("Matching error")
+        raise HTTPException(status_code=500, detail=SERVER_ERROR)
 
 
 # --- Places ---
@@ -382,5 +395,6 @@ def get_neighborhood_places(neighborhood_id: int):
 
     except HTTPException:
         raise  # let our deliberate 404 through unchanged
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Places error: {str(e)}")
+    except Exception:
+        logger.exception("Places error")
+        raise HTTPException(status_code=500, detail=SERVER_ERROR)
