@@ -71,13 +71,13 @@ export default function Optimizer() {
   }
 
   return (
-    <main className="min-h-screen px-6 py-16 max-w-2xl mx-auto">
-      <h1 className="font-[family-name:var(--font-display)] text-4xl mb-2 text-[var(--color-text)]">
-        Find your best fits
-      </h1>
-      <p className="text-[var(--color-text)]/70 mb-10">
-        One budget, up to three program and housing combinations that fit.
-      </p>
+    <main className="page max-w-2xl">
+      <header className="mb-10">
+        <h1 className="heading-page mb-3">Find your best fits</h1>
+        <p className="muted text-lg">
+          One budget, up to three program and housing combinations that fit.
+        </p>
+      </header>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 mb-12">
         <input
@@ -86,7 +86,7 @@ export default function Optimizer() {
           value={budget}
           onChange={(e) => setBudget(e.target.value)}
           required
-          className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-match)]"
+          className="field"
         />
         <input
           type="number"
@@ -94,26 +94,26 @@ export default function Optimizer() {
           value={durationMonths}
           onChange={(e) => setDurationMonths(e.target.value)}
           required
-          className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-match)]"
+          className="field"
         />
         <input
           type="text"
           placeholder="Interests (e.g. stem, business)"
           value={interests}
           onChange={(e) => setInterests(e.target.value)}
-          className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-match)]"
+          className="field"
         />
         <input
           type="text"
           placeholder="Preferred areas (e.g. Sinchon, Gwanak)"
           value={preferredAreas}
           onChange={(e) => setPreferredAreas(e.target.value)}
-          className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-match)]"
+          className="field"
         />
         <button
           type="submit"
           disabled={loading}
-          className="bg-[var(--color-text)] text-[var(--color-surface)] rounded-xl px-6 py-3 font-medium mt-2 disabled:opacity-50"
+          className="btn btn-primary mt-2 disabled:opacity-50"
         >
           {loading ? "Searching combinations..." : "Find my matches"}
         </button>
@@ -128,22 +128,22 @@ export default function Optimizer() {
           {results.map((result, index) => (
             <div
               key={index}
-              className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border)] overflow-hidden shadow-sm"
+              className="card p-0 overflow-hidden"
             >
               {index === 0 && (
                 <div className="bg-[var(--color-accent-match)] text-[var(--color-surface)] text-xs font-medium px-4 py-1.5">
                   Best match
                 </div>
               )}
-              <div className="p-6 flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-sm text-[var(--color-text)]/60 mb-1">
+              <div className="p-6 flex flex-col-reverse items-start gap-4 sm:flex-row sm:justify-between">
+                <div className="min-w-0">
+                  <p className="muted text-sm mb-1">
                     {result.program.university}
                   </p>
-                  <h2 className="font-[family-name:var(--font-display)] text-2xl mb-1">
+                  <h2 className="heading-card text-2xl mb-1">
                     {result.program.name}
                   </h2>
-                  <p className="text-sm text-[var(--color-text)]/60">
+                  <p className="muted text-sm">
                     {result.program.location} · {result.program.duration_months} months
                   </p>
                 </div>
@@ -157,28 +157,28 @@ export default function Optimizer() {
               </div>
 
               <div className="p-6">
-                <p className="text-sm text-[var(--color-text)]/60 mb-1">Housing</p>
+                <p className="muted text-sm mb-1">Housing</p>
                 <p className="font-medium mb-1">
                   {result.housing.type} in {result.housing.location}
                 </p>
-                <p className="text-sm text-[var(--color-text)]/60">
+                <p className="muted text-sm">
                   ₩{result.housing.monthly_cost.toLocaleString()}/month
                 </p>
 
-                <div className="flex gap-6 mt-6 pt-6 border-t border-[var(--color-border)]">
+                <div className="flex flex-wrap gap-x-6 gap-y-4 mt-6 pt-6 border-t border-[var(--color-border)]">
                   <div>
-                    <p className="text-xs text-[var(--color-text)]/60 mb-1">
+                    <p className="muted text-xs mb-1">
                       Total cost
                     </p>
-                    <p className="text-lg font-semibold text-[var(--color-accent-cost)] font-sans">
+                    <p className="price text-lg">
                       ₩{result.total_cost.toLocaleString()}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-[var(--color-text)]/60 mb-1">
+                    <p className="muted text-xs mb-1">
                       Remaining
                     </p>
-                    <p className="text-lg font-semibold font-sans">
+                    <p className="text-lg font-semibold tabular-nums">
                       ₩{result.remaining_budget.toLocaleString()}
                     </p>
                   </div>

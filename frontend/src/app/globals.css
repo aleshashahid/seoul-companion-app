@@ -1,19 +1,57 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   Design tokens: the one place for colors, spacing, corners and heading sizes.
+   Change a value here and every page that uses the classes below follows.
+   ========================================================================== */
 :root {
-  --color-bg: #EDF1E8;
-  --color-surface: #FDFCF7;
+  /* colors */
+  --color-bg: #EDF1E8;                 /* sage page background */
+  --color-surface: #FDFCF7;            /* cream cards */
   --color-text: #2B3328;
-  --color-accent-cost: #C1502E;
-  --color-accent-match: #4F7A68;
+  --color-text-muted: #545D50;         /* secondary text, at least 4.5:1 on cream and sage */
+  --color-accent-cost: #C1502E;        /* persimmon: main buttons, active links, key numbers only */
+  --color-accent-cost-hover: #A8441F;
+  --color-accent-match: #4F7A68;       /* deep sage: match rings and the keyboard focus ring */
   --color-border: #D8DFCF;
+  --color-border-strong: #C3CEB8;      /* card border on hover */
+  --color-tag: #E6EBDF;                /* tag background */
 
+  /* corners */
+  --radius-card: 1.5rem;
+  --radius-control: 0.875rem;          /* buttons */
+  --radius-pill: 9999px;               /* tags */
+
+  /* spacing */
+  --space-page-x: 1.25rem;             /* side padding; wider on larger screens below */
+  --space-page-y: 2.5rem;              /* top and bottom padding of a page */
+  --space-section: 3.5rem;             /* gap between page sections */
+  --space-card: 1.5rem;                /* padding inside a card */
+  --page-max-width: 64rem;             /* matches the nav bar width */
+
+  /* heading sizes */
+  --heading-display: clamp(2.5rem, 1.75rem + 3vw, 3.75rem);  /* home page title */
+  --heading-page: clamp(2rem, 1.7rem + 1.2vw, 2.5rem);       /* page titles */
+  --heading-section: 1.75rem;                                /* section titles */
+  --heading-card: 1.375rem;                                  /* card titles */
+
+  /* one soft shadow, used only on hover */
+  --shadow-soft: 0 1px 2px rgb(43 51 40 / 0.04), 0 8px 24px -12px rgb(43 51 40 / 0.18);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --space-page-x: 2rem;
+    --space-page-y: 4rem;
+    --space-section: 5rem;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  /* Manrope, loaded in layout.tsx as --font-body, is the default text font */
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
@@ -27,4 +65,161 @@
 body {
   background-color: var(--color-bg);
   color: var(--color-text);
+}
+
+/* visible keyboard focus on every link, button and field */
+:focus-visible {
+  outline: 2px solid var(--color-accent-match);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   Shared building blocks. Tailwind utilities still override these.
+   ========================================================================== */
+@layer components {
+  /* layout */
+  .container-x {
+    width: 100%;
+    max-width: var(--page-max-width);
+    margin-inline: auto;
+    padding-inline: var(--space-page-x);
+  }
+  .page {
+    width: 100%;
+    max-width: var(--page-max-width);
+    margin-inline: auto;
+    padding: var(--space-page-y) var(--space-page-x);
+  }
+  .section {
+    margin-top: var(--space-section);
+  }
+
+  /* type: Newsreader for headings, Manrope for everything else */
+  .heading-display,
+  .heading-page,
+  .heading-section,
+  .heading-card {
+    font-family: var(--font-display), ui-serif, Georgia, serif;
+    font-weight: 400;
+    color: var(--color-text);
+    text-wrap: balance;
+  }
+  .heading-display {
+    font-size: var(--heading-display);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .heading-page {
+    font-size: var(--heading-page);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  .heading-section {
+    font-size: var(--heading-section);
+    line-height: 1.2;
+  }
+  .heading-card {
+    font-size: var(--heading-card);
+    line-height: 1.25;
+  }
+  .eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .muted {
+    color: var(--color-text-muted);
+  }
+  .price {
+    font-weight: 700;
+    color: var(--color-accent-cost);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* cards */
+  .card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    padding: var(--space-card);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .card-hover:hover {
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-soft);
+  }
+  .card-link:hover {
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-soft);
+    transform: translateY(-2px);
+  }
+
+  /* buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--radius-control);
+    font-weight: 600;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .btn-primary {
+    background-color: var(--color-accent-cost);
+    color: var(--color-surface);
+  }
+  .btn-primary:hover {
+    background-color: var(--color-accent-cost-hover);
+  }
+  .btn-secondary {
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
+  }
+  .btn-secondary:hover {
+    background-color: var(--color-surface);
+  }
+
+  /* tags */
+  .tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-tag);
+    color: var(--color-text-muted);
+  }
+
+  /* form fields: text and number inputs. Keyboard focus uses the global
+     :focus-visible outline above. */
+  .field {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.75rem 1rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    color: var(--color-text);
+    transition: border-color 0.15s ease;
+  }
+  .field:hover {
+    border-color: var(--color-border-strong);
+  }
+  .field::placeholder {
+    color: var(--color-text-muted);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .btn,
+  .field {
+    transition: none;
+  }
+  .card-link:hover {
+    transform: none;
+  }
 }

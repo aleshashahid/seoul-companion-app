@@ -29,38 +29,34 @@ export default async function NeighborhoodDetail({
   const data = await getPlaces(id);
 
   return (
-    <main className="min-h-screen px-6 py-16 max-w-2xl mx-auto">
+    <main className="page max-w-2xl">
       <Link
         href="/neighborhoods"
-        className="text-sm text-[var(--color-text)]/60 hover:text-[var(--color-text)]"
+        className="inline-flex items-center min-h-11 muted text-sm hover:text-[var(--color-text)]"
       >
         ← Back to neighborhoods
       </Link>
 
-      <h1 className="font-[family-name:var(--font-display)] text-4xl mt-4 mb-10 text-[var(--color-text)]">
-        {data.neighborhood}
-      </h1>
+      <h1 className="heading-page mt-4 mb-10">{data.neighborhood}</h1>
 
       <div className="flex flex-col gap-8">
         {SECTIONS.map(({ key, label }) => {
           const places = data.places[key] ?? [];
           return (
             <section key={key}>
-              <h2 className="font-[family-name:var(--font-display)] text-2xl mb-3">
-                {label}
-              </h2>
+              <h2 className="heading-section mb-3">{label}</h2>
               {places.length === 0 ? (
-                <p className="text-sm text-[var(--color-text)]/50">Nothing listed yet.</p>
+                <p className="muted text-sm">Nothing listed yet.</p>
               ) : (
-                <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border)] divide-y divide-[var(--color-border)]">
+                <div className="card p-0 overflow-hidden divide-y divide-[var(--color-border)]">
                   {places.map((p, i) => (
-                    <div key={i} className="flex justify-between items-center px-5 py-3">
-                      <span>{p.name}</span>
+                    <div key={i} className="flex justify-between items-center gap-4 px-5 py-1">
+                      <span className="min-w-0">{p.name}</span>
                       <a
                         href={`https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=18/${p.lat}/${p.lon}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm text-[var(--color-accent-match)] hover:underline"
+                        className="shrink-0 inline-flex items-center min-h-11 px-2 -mx-2 text-sm text-[var(--color-accent-match)] hover:underline"
                       >
                         Map
                       </a>
@@ -73,7 +69,7 @@ export default async function NeighborhoodDetail({
         })}
       </div>
 
-      <p className="text-xs text-[var(--color-text)]/50 mt-12">
+      <p className="muted text-xs mt-12">
         Place data ©{" "}
         <a
           href="https://www.openstreetmap.org/copyright"
