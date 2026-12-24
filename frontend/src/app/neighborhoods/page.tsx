@@ -48,6 +48,7 @@ export default function Neighborhoods() {
   async function handleSearch() {
     setLoading(true);
     setError("");
+    setResults([]);
     try {
       const params = new URLSearchParams(
         Object.fromEntries(
@@ -58,7 +59,7 @@ export default function Neighborhoods() {
       if (!res.ok) throw new Error("Failed to fetch");
       const data = await res.json();
       setResults(data);
-    } catch (err) {
+    } catch {
       setError("Something went wrong. Try again.");
     } finally {
       setLoading(false);
@@ -66,24 +67,27 @@ export default function Neighborhoods() {
   }
 
   return (
-    <main className="min-h-screen px-6 py-16 max-w-2xl mx-auto">
-      <h1 className="font-[family-name:var(--font-display)] text-4xl mb-2 text-[var(--color-text)]">
-        Which neighborhood fits you?
-      </h1>
-      <p className="text-[var(--color-text)]/70 mb-10">
-        Tell us what matters most, and we'll rank Seoul's neighborhoods for you.
-      </p>
+    <main className="page max-w-2xl">
+      <header className="mb-10">
+        <h1 className="heading-page mb-3">Which neighborhood fits you?</h1>
+        <p className="muted text-lg">
+          Tell us what matters most, and we&apos;ll rank Seoul&apos;s neighborhoods for you.
+        </p>
+      </header>
 
-      <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border)] p-6 mb-10">
+      <div className="card mb-10">
         {PRIORITIES.map(({ key, label }) => (
           <div key={key} className="mb-5 last:mb-0">
             <div className="flex justify-between mb-2">
-              <label className="text-sm font-medium">{label}</label>
-              <span className="text-sm text-[var(--color-text)]/60">
+              <label htmlFor={key} className="text-sm font-medium">
+                {label}
+              </label>
+              <span className="muted text-sm tabular-nums">
                 {Math.round(priorities[key] * 100)}%
               </span>
             </div>
             <input
+              id={key}
               type="range"
               min="0"
               max="1"
@@ -98,7 +102,7 @@ export default function Neighborhoods() {
         <button
           onClick={handleSearch}
           disabled={loading}
-          className="w-full bg-[var(--color-text)] text-[var(--color-surface)] rounded-xl px-6 py-3 font-medium mt-6 disabled:opacity-50"
+          className="btn btn-primary w-full mt-6 disabled:opacity-50"
         >
           {loading ? "Ranking neighborhoods..." : "Show my matches"}
         </button>
@@ -111,26 +115,23 @@ export default function Neighborhoods() {
           <Link
             key={n.id}
             href={`/neighborhoods/${n.id}`}
-            className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border)] p-5 flex items-center gap-5 hover:shadow-md transition-shadow"
+            className="card card-link flex items-center gap-5"
           >
             <MatchRing score={n.match_score} size={64} />
-            <div className="flex-1">
-              <h2 className="font-[family-name:var(--font-display)] text-xl mb-1">
-                {n.name}
-              </h2>
-              <p className="text-sm text-[var(--color-text)]/60 mb-2">
+            <div className="flex-1 min-w-0">
+              <h2 className="heading-card mb-1">{n.name}</h2>
+              <p className="muted text-sm mb-2">
                 ₩{n.average_monthly_cost.toLocaleString()}/month avg
               </p>
-              <div className="flex gap-2 flex-wrap">
-                {n.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="text-xs bg-[var(--color-bg)] rounded-full px-2 py-1 text-[var(--color-text)]/70"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
+              {n.tags.length > 0 && (
+                <ul className="flex flex-wrap gap-1.5" aria-label="Tags">
+                  {n.tags.map((tag) => (
+                    <li key={tag} className="tag">
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </Link>
         ))}
