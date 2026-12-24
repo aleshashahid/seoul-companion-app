@@ -2,7 +2,15 @@
 # Tests for the scoring and optimization logic from Day 5-6.
 # Run with: python -m pytest
 
+from typing import get_type_hints
+
+import pytest
+from pydantic import TypeAdapter, ValidationError
+
 from main import (
+    OptimizeRequest,
+    UserCreate,
+    recommend,
     budget_match,
     interest_match,
     location_match,
@@ -142,3 +150,25 @@ def test_optimizer_returns_at_most_top_n():
     # confirm results are actually sorted highest-score-first
     scores = [c["score"] for c in results]
     assert scores == sorted(scores, reverse=True)
+
+
+# --- input limits ---
+# The scoring divides by budget and duration, so 0 or less must be rejected up front.
+
+@pytest.mark.parametrize("bad", [0, -1])
+@pytest.mark.parametrize("model, budget_field", [(OptimizeRequest, "total_budget"), (UserCreate, "budget")])
+@pytest.mark.parametrize("bad_field", ["budget", "duration"])
+def test_request_bodies_reject_zero_and_negative(model, budget_field, bad_field, bad):
+    values = {budget_field: 1000, "duration_months": 6}
+    model(**values)  # valid values are accepted
+    values[budget_field if bad_field == "budget" else "duration_months"] = bad
+    with pytest.raises(ValidationError):
+        model(**values)
+
+@pytest.mark.parametrize("bad", [0, -1])
+@pytest.mark.parametrize("param", ["budget", "duration_months"])
+def test_recommend_params_reject_zero_and_negative(param, bad):
+    allowed = TypeAdapter(get_type_hints(recommend, include_extras=True)[param])
+    assert allowed.validate_python(6) == 6
+    with pytest.raises(ValidationError):
+        allowed.validate_python(bad)

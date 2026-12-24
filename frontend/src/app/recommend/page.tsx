@@ -114,6 +114,7 @@ export default function Recommend() {
           <input
             id="budget"
             type="number"
+            min="1"
             placeholder="e.g. 15000000"
             value={budget}
             onChange={(e) => setBudget(e.target.value)}
@@ -128,6 +129,7 @@ export default function Recommend() {
           <input
             id="duration"
             type="number"
+            min="1"
             placeholder="e.g. 6"
             value={durationMonths}
             onChange={(e) => setDurationMonths(e.target.value)}
@@ -178,7 +180,7 @@ export default function Recommend() {
         ) : (
           <button
             onClick={handleSaveProfile}
-            disabled={saving || !budget || !durationMonths}
+            disabled={saving || Number(budget) < 1 || Number(durationMonths) < 1}
             className="inline-flex items-center min-h-11 text-sm underline muted hover:text-[var(--color-text)] disabled:opacity-50"
           >
             {saving ? "Saving..." : "Save this as my profile"}
