@@ -48,6 +48,7 @@ export default function Neighborhoods() {
   async function handleSearch() {
     setLoading(true);
     setError("");
+    setResults([]);
     try {
       const params = new URLSearchParams(
         Object.fromEntries(
@@ -58,7 +59,7 @@ export default function Neighborhoods() {
       if (!res.ok) throw new Error("Failed to fetch");
       const data = await res.json();
       setResults(data);
-    } catch (err) {
+    } catch {
       setError("Something went wrong. Try again.");
     } finally {
       setLoading(false);
@@ -78,12 +79,15 @@ export default function Neighborhoods() {
         {PRIORITIES.map(({ key, label }) => (
           <div key={key} className="mb-5 last:mb-0">
             <div className="flex justify-between mb-2">
-              <label className="text-sm font-medium">{label}</label>
+              <label htmlFor={key} className="text-sm font-medium">
+                {label}
+              </label>
               <span className="muted text-sm tabular-nums">
                 {Math.round(priorities[key] * 100)}%
               </span>
             </div>
             <input
+              id={key}
               type="range"
               min="0"
               max="1"

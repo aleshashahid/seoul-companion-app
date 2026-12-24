@@ -63,7 +63,7 @@ export default function Optimizer() {
 
       const data = await res.json();
       setResults(data);
-    } catch (err) {
+    } catch {
       setError("Something went wrong. Try again.");
     } finally {
       setLoading(false);
@@ -80,36 +80,60 @@ export default function Optimizer() {
       </header>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 mb-12">
-        <input
-          type="number"
-          placeholder="Total budget (KRW)"
-          value={budget}
-          onChange={(e) => setBudget(e.target.value)}
-          required
-          className="field"
-        />
-        <input
-          type="number"
-          placeholder="Duration (months)"
-          value={durationMonths}
-          onChange={(e) => setDurationMonths(e.target.value)}
-          required
-          className="field"
-        />
-        <input
-          type="text"
-          placeholder="Interests (e.g. stem, business)"
-          value={interests}
-          onChange={(e) => setInterests(e.target.value)}
-          className="field"
-        />
-        <input
-          type="text"
-          placeholder="Preferred areas (e.g. Sinchon, Gwanak)"
-          value={preferredAreas}
-          onChange={(e) => setPreferredAreas(e.target.value)}
-          className="field"
-        />
+        <div>
+          <label htmlFor="budget" className="field-label">
+            Total budget (KRW)
+          </label>
+          <input
+            id="budget"
+            type="number"
+            placeholder="e.g. 15000000"
+            value={budget}
+            onChange={(e) => setBudget(e.target.value)}
+            required
+            className="field"
+          />
+        </div>
+        <div>
+          <label htmlFor="duration" className="field-label">
+            Duration (months)
+          </label>
+          <input
+            id="duration"
+            type="number"
+            placeholder="e.g. 6"
+            value={durationMonths}
+            onChange={(e) => setDurationMonths(e.target.value)}
+            required
+            className="field"
+          />
+        </div>
+        <div>
+          <label htmlFor="interests" className="field-label">
+            Interests (optional)
+          </label>
+          <input
+            id="interests"
+            type="text"
+            placeholder="e.g. stem, business"
+            value={interests}
+            onChange={(e) => setInterests(e.target.value)}
+            className="field"
+          />
+        </div>
+        <div>
+          <label htmlFor="areas" className="field-label">
+            Preferred areas (optional)
+          </label>
+          <input
+            id="areas"
+            type="text"
+            placeholder="e.g. Sinchon, Gwanak"
+            value={preferredAreas}
+            onChange={(e) => setPreferredAreas(e.target.value)}
+            className="field"
+          />
+        </div>
         <button
           type="submit"
           disabled={loading}

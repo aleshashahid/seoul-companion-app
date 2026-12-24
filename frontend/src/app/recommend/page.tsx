@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { MatchRing } from "@/components/MatchRing";
 
 type Program = {
@@ -14,6 +14,14 @@ type Program = {
   score: number;
 };
 
+const USER_ID_KEY = "seoulCompanionUserId";
+
+// lets React re-read the saved profile ID if another tab changes it
+function subscribeToStorage(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
+
 export default function Recommend() {
   const [budget, setBudget] = useState("");
   const [durationMonths, setDurationMonths] = useState("");
@@ -22,20 +30,22 @@ export default function Recommend() {
   const [results, setResults] = useState<Program[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [userId, setUserId] = useState<number | null>(null);
+  const [newUserId, setNewUserId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    const savedId = localStorage.getItem("seoulCompanionUserId");
-    if (savedId) {
-      setUserId(Number(savedId));
-    }
-  }, []);
+  // the server has no localStorage, so it renders as if nothing is saved
+  const savedId = useSyncExternalStore(
+    subscribeToStorage,
+    () => localStorage.getItem(USER_ID_KEY),
+    () => null
+  );
+  const userId = newUserId ?? (savedId ? Number(savedId) : null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError("");
+    setResults([]);
 
     try {
       const params = new URLSearchParams({
@@ -53,7 +63,7 @@ export default function Recommend() {
 
       const data = await res.json();
       setResults(data);
-    } catch (err) {
+    } catch {
       setError("Something went wrong. Try again.");
     } finally {
       setLoading(false);
@@ -78,9 +88,9 @@ export default function Recommend() {
       }
 
       const data = await res.json();
-      setUserId(data.id);
-      localStorage.setItem("seoulCompanionUserId", String(data.id));
-    } catch (err) {
+      setNewUserId(data.id);
+      localStorage.setItem(USER_ID_KEY, String(data.id));
+    } catch {
       setError("Couldn't save your profile. Try again.");
     } finally {
       setSaving(false);
@@ -97,36 +107,60 @@ export default function Recommend() {
       </header>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 mb-6">
-        <input
-          type="number"
-          placeholder="Budget (KRW)"
-          value={budget}
-          onChange={(e) => setBudget(e.target.value)}
-          required
-          className="field"
-        />
-        <input
-          type="number"
-          placeholder="Duration (months)"
-          value={durationMonths}
-          onChange={(e) => setDurationMonths(e.target.value)}
-          required
-          className="field"
-        />
-        <input
-          type="text"
-          placeholder="Interests (e.g. stem, business)"
-          value={interests}
-          onChange={(e) => setInterests(e.target.value)}
-          className="field"
-        />
-        <input
-          type="text"
-          placeholder="Preferred areas (e.g. Sinchon, Gwanak)"
-          value={preferredAreas}
-          onChange={(e) => setPreferredAreas(e.target.value)}
-          className="field"
-        />
+        <div>
+          <label htmlFor="budget" className="field-label">
+            Budget (KRW)
+          </label>
+          <input
+            id="budget"
+            type="number"
+            placeholder="e.g. 15000000"
+            value={budget}
+            onChange={(e) => setBudget(e.target.value)}
+            required
+            className="field"
+          />
+        </div>
+        <div>
+          <label htmlFor="duration" className="field-label">
+            Duration (months)
+          </label>
+          <input
+            id="duration"
+            type="number"
+            placeholder="e.g. 6"
+            value={durationMonths}
+            onChange={(e) => setDurationMonths(e.target.value)}
+            required
+            className="field"
+          />
+        </div>
+        <div>
+          <label htmlFor="interests" className="field-label">
+            Interests (optional)
+          </label>
+          <input
+            id="interests"
+            type="text"
+            placeholder="e.g. stem, business"
+            value={interests}
+            onChange={(e) => setInterests(e.target.value)}
+            className="field"
+          />
+        </div>
+        <div>
+          <label htmlFor="areas" className="field-label">
+            Preferred areas (optional)
+          </label>
+          <input
+            id="areas"
+            type="text"
+            placeholder="e.g. Sinchon, Gwanak"
+            value={preferredAreas}
+            onChange={(e) => setPreferredAreas(e.target.value)}
+            className="field"
+          />
+        </div>
         <button
           type="submit"
           disabled={loading}
