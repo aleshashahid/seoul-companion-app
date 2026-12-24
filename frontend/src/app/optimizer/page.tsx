@@ -152,10 +152,10 @@ export default function Optimizer() {
           {results.map((result, index) => (
             <div
               key={index}
-              className="card p-0 overflow-hidden"
+              className="card p-0"
             >
               {index === 0 && (
-                <div className="bg-[var(--color-accent-match)] text-[var(--color-surface)] text-xs font-medium px-4 py-1.5">
+                <div className="bg-[var(--color-accent-match)] text-[var(--color-surface)] text-xs font-medium px-6 py-1.5 rounded-t-[calc(var(--radius-card)-1px)]">
                   Best match
                 </div>
               )}
@@ -177,7 +177,15 @@ export default function Optimizer() {
               {/* the notched divider — two half-circles cut into the edges,
                   mimicking a real ticket's tear-line */}
               <div className="relative flex items-center px-6">
-                <div className="flex-1 border-t border-dashed border-[var(--color-border)]" />
+                <span
+                  aria-hidden="true"
+                  className="absolute -left-px h-6 w-3 rounded-r-full border border-l-0 border-[var(--color-border)] bg-[var(--color-bg)]"
+                />
+                <div className="flex-1 border-t border-dashed border-[var(--color-border-strong)]" />
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-px h-6 w-3 rounded-l-full border border-r-0 border-[var(--color-border)] bg-[var(--color-bg)]"
+                />
               </div>
 
               <div className="p-6">
